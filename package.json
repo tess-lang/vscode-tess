@@ -1,0 +1,208 @@
+{
+  "name": "tess",
+  "displayName": "Tess",
+  "description": "Syntax highlighting and Language Server (LSP) support for the Tess programming language",
+  "version": "0.1.0",
+  "publisher": "tess-lang",
+  "license": "Zlib",
+  "homepage": "https://tess-lang.dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tess-lang/vscode-tess.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tess-lang/vscode-tess/issues"
+  },
+  "keywords": [
+    "tess",
+    "programming-language",
+    "lsp",
+    "syntax"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.6.0"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "tess",
+        "aliases": [
+          "tess",
+          "Tess"
+        ],
+        "extensions": [
+          ".tess"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tess",
+        "scopeName": "source.tess",
+        "path": "./syntaxes/tess.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.tess.codeblock",
+        "path": "./syntaxes/tess.markdown.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.tess": "tess"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "tess.lsp.restart",
+        "title": "Tess: Restart Language Server"
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "tess",
+        "label": "Tess compiler diagnostics (human format)",
+        "owner": "tess",
+        "source": "tess",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error|warning)(?:\\[([^\\]]+)\\])?:\\s+(.+)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s+-->\\s+(.+):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "name": "tess-short",
+        "label": "Tess compiler diagnostics (--error-format=short)",
+        "owner": "tess",
+        "source": "tess",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^([^<>\\r\\n]+):(\\d+):(\\d+):\\s+(error|warning):\\s+(.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "module",
+        "superType": "namespace",
+        "description": "Tess module handles and module path segments."
+      },
+      {
+        "id": "region",
+        "superType": "typeParameter",
+        "description": "Tess memory regions and region scope labels."
+      },
+      {
+        "id": "symbol",
+        "superType": "string",
+        "description": "Tess compile-time symbol literals."
+      },
+      {
+        "id": "unsafe",
+        "superType": "keyword",
+        "description": "Tess unsafe namespace and unsafe intrinsics."
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "tess",
+        "scopes": {
+          "module": ["entity.name.namespace.tess"],
+          "region": ["storage.modifier.lifetime.tess"],
+          "symbol": ["constant.other.symbol.tess"],
+          "unsafe": ["keyword.other.unsafe.tess"],
+          "interface": ["entity.name.type.interface.tess", "entity.name.type.tess"]
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[tess]": {
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.tabSize": 4
+      }
+    },
+    "configuration": {
+      "title": "Tess Language Server",
+      "properties": {
+        "tess.lsp.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the Tess Language Server (LSP)."
+        },
+        "tess.lsp.path": {
+          "type": "string",
+          "default": "tess",
+          "description": "Path to the `tess` binary (invoked as `tess lsp`). Also auto-detects `tess-out/bin/tess` or `tess-out/bin/tess-min` in compiler workspaces."
+        },
+        "tess.lsp.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional command-line arguments passed to the Tess Language Server."
+        },
+        "tess.lsp.stdlibRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to a local Tess standard library directory (`--stdlib-root`)."
+        },
+        "tess.lsp.frontendOnly": {
+          "type": "boolean",
+          "default": false,
+          "description": "Only run lex/parse/elaboration diagnostics (skip MIR lowering warnings)."
+        },
+        "tess.lsp.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the communication between VS Code and the Tess Language Server."
+        }
+      }
+    }
+  }
+}
