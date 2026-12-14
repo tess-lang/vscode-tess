@@ -163,7 +163,7 @@
             "patterns": [
                 {
                     "name": "storage.type.tess",
-                    "match": "\\b(fun|patt|newtype|struct|enum|union|opt|ptr|vec|buffer|slice|array|instance|interface|effect)\\b"
+                    "match": "\\b(fun|patt|newtype|struct|enum|union|opt|ptr|vec|buffer|slice|array|instance|interface|effect|shader)\\b"
                 },
                 {
                     "name": "storage.modifier.tess",
