@@ -23,7 +23,8 @@
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Debuggers"
   ],
   "main": "./out/extension.js",
   "scripts": {
@@ -68,6 +69,70 @@
         "embeddedLanguages": {
           "meta.embedded.block.tess": "tess"
         }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "tess"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "tess",
+        "label": "Tess Debug",
+        "languages": [
+          "tess"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Absolute path to the compiled Tess ELF executable (`tess build --mode=debug`)."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": [],
+                "description": "Command-line arguments passed to the target executable."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": false,
+                "description": "Automatically pause at `main` after launching."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "tess",
+            "request": "launch",
+            "name": "Debug Tess Binary",
+            "program": "${workspaceFolder}/tess-out/bin/${workspaceFolderBasename}",
+            "args": [],
+            "stopOnEntry": false
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Tess: Launch binary",
+            "description": "Launch a Tess executable compiled with `--mode=debug`",
+            "body": {
+              "type": "tess",
+              "request": "launch",
+              "name": "Debug Tess Binary",
+              "program": "^\"\\${workspaceFolder}/tess-out/bin/\\${workspaceFolderBasename}\"",
+              "args": [],
+              "stopOnEntry": false
+            }
+          }
+        ]
       }
     ],
     "commands": [

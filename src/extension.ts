@@ -56,41 +56,10 @@ function isCliDriverBinary(command: string): boolean {
   );
 }
 
-function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
-  command: string;
-  args: string[];
-} {
+function resolveTessBinary(config: vscode.WorkspaceConfiguration): string {
   const configuredPath = (config.get<string>("path", "tess") || "tess").trim();
-  const extraArgs = config.get<string[]>("args", []);
-  const configuredStdlibRoot = (config.get<string>("stdlibRoot", "") || "").trim();
-  let stdlibRoot = configuredStdlibRoot;
-  const frontendOnly = config.get<boolean>("frontendOnly", false);
-
   const firstWorkspace = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   const compilerRoots = candidateCompilerRoots();
-
-  if (stdlibRoot.length > 0) {
-    if (firstWorkspace) {
-      stdlibRoot = stdlibRoot.replace(/\$\{workspaceFolder\}/g, firstWorkspace);
-      if (!path.isAbsolute(stdlibRoot)) {
-        stdlibRoot = path.resolve(firstWorkspace, stdlibRoot);
-      }
-    }
-    if (!fs.existsSync(stdlibRoot)) {
-      outputChannel?.appendLine(
-        `Warning: configured tess.lsp.stdlibRoot does not exist: ${stdlibRoot}`
-      );
-    }
-  } else {
-    // Auto-detect local `std/` (`<workspace>/std`, `<workspace>/tess/std`, or `<workspace>/../tess/std`) for local dev ergonomics.
-    for (const root of compilerRoots) {
-      const candidateStd = path.join(root, "std");
-      if (fs.existsSync(path.join(candidateStd, "ctrl.tess"))) {
-        stdlibRoot = candidateStd;
-        break;
-      }
-    }
-  }
 
   let command = configuredPath;
   if (firstWorkspace && command.includes("${workspaceFolder}")) {
@@ -126,6 +95,45 @@ function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
       command = "tess";
     }
   }
+  return command;
+}
+
+function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
+  command: string;
+  args: string[];
+} {
+  const extraArgs = config.get<string[]>("args", []);
+  const configuredStdlibRoot = (config.get<string>("stdlibRoot", "") || "").trim();
+  let stdlibRoot = configuredStdlibRoot;
+  const frontendOnly = config.get<boolean>("frontendOnly", false);
+
+  const firstWorkspace = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  const compilerRoots = candidateCompilerRoots();
+
+  if (stdlibRoot.length > 0) {
+    if (firstWorkspace) {
+      stdlibRoot = stdlibRoot.replace(/\$\{workspaceFolder\}/g, firstWorkspace);
+      if (!path.isAbsolute(stdlibRoot)) {
+        stdlibRoot = path.resolve(firstWorkspace, stdlibRoot);
+      }
+    }
+    if (!fs.existsSync(stdlibRoot)) {
+      outputChannel?.appendLine(
+        `Warning: configured tess.lsp.stdlibRoot does not exist: ${stdlibRoot}`
+      );
+    }
+  } else {
+    // Auto-detect local `std/` (`<workspace>/std`, `<workspace>/tess/std`, or `<workspace>/../tess/std`) for local dev ergonomics.
+    for (const root of compilerRoots) {
+      const candidateStd = path.join(root, "std");
+      if (fs.existsSync(path.join(candidateStd, "ctrl.tess"))) {
+        stdlibRoot = candidateStd;
+        break;
+      }
+    }
+  }
+
+  const command = resolveTessBinary(config);
 
   const args: string[] = [];
   if (isCliDriverBinary(command)) {
@@ -252,6 +260,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           await startClientInner();
         });
       }
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.debug.registerDebugAdapterDescriptorFactory("tess", {
+      createDebugAdapterDescriptor(_session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
+        const config = vscode.workspace.getConfiguration("tess.lsp");
+        const command = resolveTessBinary(config);
+        outputChannel?.appendLine(`Starting Tess Debug Adapter: ${command} debug --dap`);
+        return new vscode.DebugAdapterExecutable(command, ["debug", "--dap"]);
+      },
     })
   );
 
