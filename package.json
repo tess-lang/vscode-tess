@@ -257,6 +257,12 @@
           "default": false,
           "description": "Only run lex/parse/elaboration diagnostics (skip MIR lowering warnings)."
         },
+        "tess.lsp.jobs": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "description": "Worker threads for parallel wave dependency elaboration (`0` = automatic default)."
+        },
         "tess.lsp.trace.server": {
           "type": "string",
           "enum": [

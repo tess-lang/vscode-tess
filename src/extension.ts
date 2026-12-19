@@ -106,6 +106,7 @@ function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
   const configuredStdlibRoot = (config.get<string>("stdlibRoot", "") || "").trim();
   let stdlibRoot = configuredStdlibRoot;
   const frontendOnly = config.get<boolean>("frontendOnly", false);
+  const configuredJobs = config.get<number>("jobs", 0);
 
   const firstWorkspace = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   const compilerRoots = candidateCompilerRoots();
@@ -123,9 +124,26 @@ function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
       );
     }
   } else {
-    // Auto-detect local `std/` (`<workspace>/std`, `<workspace>/tess/std`, or `<workspace>/../tess/std`) for local dev ergonomics.
+    // Auto-detect local `base/` (or legacy `std/`) for local dev ergonomics.
+    const stdRoots: string[] = [];
+    const seenStd = new Set<string>();
+    const addStd = (p: string) => {
+      const norm = path.resolve(p);
+      if (!seenStd.has(norm)) {
+        seenStd.add(norm);
+        stdRoots.push(norm);
+      }
+    };
+    for (const folder of vscode.workspace.workspaceFolders ?? []) {
+      addStd(path.join(folder.uri.fsPath, "base"));
+      addStd(path.resolve(folder.uri.fsPath, "..", "base"));
+    }
     for (const root of compilerRoots) {
-      const candidateStd = path.join(root, "std");
+      addStd(path.join(root, "base"));
+      addStd(path.resolve(root, "..", "base"));
+      addStd(path.join(root, "std"));
+    }
+    for (const candidateStd of stdRoots) {
       if (fs.existsSync(path.join(candidateStd, "ctrl.tess"))) {
         stdlibRoot = candidateStd;
         break;
@@ -144,6 +162,9 @@ function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
   }
   if (frontendOnly) {
     args.push("--frontend-only");
+  }
+  if (Number.isInteger(configuredJobs) && configuredJobs > 0) {
+    args.push("--jobs", String(configuredJobs));
   }
   args.push(...extraArgs);
 
@@ -228,7 +249,8 @@ function affectsServerProcessConfig(event: vscode.ConfigurationChangeEvent): boo
     event.affectsConfiguration("tess.lsp.path") ||
     event.affectsConfiguration("tess.lsp.args") ||
     event.affectsConfiguration("tess.lsp.stdlibRoot") ||
-    event.affectsConfiguration("tess.lsp.frontendOnly")
+    event.affectsConfiguration("tess.lsp.frontendOnly") ||
+    event.affectsConfiguration("tess.lsp.jobs")
   );
 }
 
