@@ -2,7 +2,7 @@
   "name": "tess",
   "displayName": "Tess",
   "description": "Syntax highlighting and Language Server (LSP) support for the Tess programming language",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "publisher": "tess-lang",
   "license": "Zlib",
   "homepage": "https://tess-lang.dev/",
