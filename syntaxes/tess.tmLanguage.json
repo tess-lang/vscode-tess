@@ -171,7 +171,7 @@
                 },
                 {
                     "name": "keyword.control.tess",
-                    "match": "\\b(if|when|unless|else|loop|while|until|return|unwind|break|continue|with|where|match|select|do|defer|trap|unreachable|use|impl)\\b"
+                    "match": "\\b(if|when|unless|else|loop|while|until|return|unwind|break|continue|with|where|match|select|do|defer|trap|unreachable|use|using|impl)\\b"
                 }
             ]
         },
