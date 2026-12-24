@@ -257,6 +257,11 @@
           "default": false,
           "description": "Only run lex/parse/elaboration diagnostics (skip MIR lowering warnings)."
         },
+        "tess.lsp.lint.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable live `tess lint` diagnostics and quick-fix code actions in the Tess Language Server."
+        },
         "tess.lsp.jobs": {
           "type": "integer",
           "default": 0,

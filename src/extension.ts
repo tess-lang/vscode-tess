@@ -106,6 +106,7 @@ function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
   const configuredStdlibRoot = (config.get<string>("stdlibRoot", "") || "").trim();
   let stdlibRoot = configuredStdlibRoot;
   const frontendOnly = config.get<boolean>("frontendOnly", false);
+  const lintEnable = config.get<boolean>("lint.enable", true);
   const configuredJobs = config.get<number>("jobs", 0);
 
   const firstWorkspace = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -162,6 +163,9 @@ function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
   }
   if (frontendOnly) {
     args.push("--frontend-only");
+  }
+  if (!lintEnable) {
+    args.push("--no-lint");
   }
   if (Number.isInteger(configuredJobs) && configuredJobs > 0) {
     args.push("--jobs", String(configuredJobs));
@@ -250,6 +254,7 @@ function affectsServerProcessConfig(event: vscode.ConfigurationChangeEvent): boo
     event.affectsConfiguration("tess.lsp.args") ||
     event.affectsConfiguration("tess.lsp.stdlibRoot") ||
     event.affectsConfiguration("tess.lsp.frontendOnly") ||
+    event.affectsConfiguration("tess.lsp.lint.enable") ||
     event.affectsConfiguration("tess.lsp.jobs")
   );
 }
