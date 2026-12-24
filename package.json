@@ -91,7 +91,7 @@
             "properties": {
               "program": {
                 "type": "string",
-                "description": "Absolute path to the compiled Tess ELF executable (`tess build --mode=debug`)."
+                "description": "Absolute path to a `.tess` source file (auto-compiled with `--target=native --mode=debug`) or a compiled native ELF executable."
               },
               "args": {
                 "type": "array",
@@ -113,6 +113,14 @@
           {
             "type": "tess",
             "request": "launch",
+            "name": "Debug Current Tess File",
+            "program": "${file}",
+            "args": [],
+            "stopOnEntry": false
+          },
+          {
+            "type": "tess",
+            "request": "launch",
             "name": "Debug Tess Binary",
             "program": "${workspaceFolder}/tess-out/bin/${workspaceFolderBasename}",
             "args": [],
@@ -121,8 +129,20 @@
         ],
         "configurationSnippets": [
           {
+            "label": "Tess: Launch current file",
+            "description": "Compile and launch the active `.tess` file with native debug info",
+            "body": {
+              "type": "tess",
+              "request": "launch",
+              "name": "Debug Current Tess File",
+              "program": "^\"\\${file}\"",
+              "args": [],
+              "stopOnEntry": false
+            }
+          },
+          {
             "label": "Tess: Launch binary",
-            "description": "Launch a Tess executable compiled with `--mode=debug`",
+            "description": "Launch a Tess executable compiled with `--target=native --mode=debug`",
             "body": {
               "type": "tess",
               "request": "launch",

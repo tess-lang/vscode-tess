@@ -98,17 +98,9 @@ function resolveTessBinary(config: vscode.WorkspaceConfiguration): string {
   return command;
 }
 
-function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
-  command: string;
-  args: string[];
-} {
-  const extraArgs = config.get<string[]>("args", []);
+function resolveStdlibRoot(config: vscode.WorkspaceConfiguration): string {
   const configuredStdlibRoot = (config.get<string>("stdlibRoot", "") || "").trim();
   let stdlibRoot = configuredStdlibRoot;
-  const frontendOnly = config.get<boolean>("frontendOnly", false);
-  const lintEnable = config.get<boolean>("lint.enable", true);
-  const configuredJobs = config.get<number>("jobs", 0);
-
   const firstWorkspace = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   const compilerRoots = candidateCompilerRoots();
 
@@ -151,6 +143,18 @@ function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
       }
     }
   }
+  return stdlibRoot;
+}
+
+function resolveServerCommand(config: vscode.WorkspaceConfiguration): {
+  command: string;
+  args: string[];
+} {
+  const extraArgs = config.get<string[]>("args", []);
+  const stdlibRoot = resolveStdlibRoot(config);
+  const frontendOnly = config.get<boolean>("frontendOnly", false);
+  const lintEnable = config.get<boolean>("lint.enable", true);
+  const configuredJobs = config.get<number>("jobs", 0);
 
   const command = resolveTessBinary(config);
 
@@ -295,8 +299,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       createDebugAdapterDescriptor(_session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
         const config = vscode.workspace.getConfiguration("tess.lsp");
         const command = resolveTessBinary(config);
-        outputChannel?.appendLine(`Starting Tess Debug Adapter: ${command} debug --dap`);
-        return new vscode.DebugAdapterExecutable(command, ["debug", "--dap"]);
+        const stdlibRoot = resolveStdlibRoot(config);
+        const dapArgs = ["debug", "--dap"];
+        if (stdlibRoot.length > 0) {
+          dapArgs.push("--stdlib-root", stdlibRoot);
+        }
+        outputChannel?.appendLine(`Starting Tess Debug Adapter: ${command} ${dapArgs.join(" ")}`);
+        return new vscode.DebugAdapterExecutable(command, dapArgs);
       },
     })
   );
